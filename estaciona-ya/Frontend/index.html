@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Estaciona Ya</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+
+  <body>
+    <header>
+      <h1>Estaciona Ya</h1>
+      <p>Consulta la disponibilidad de nuestros cajones de estacionamiento</p>
+
+      <a
+        href="/login"
+        style="
+          display: inline-block;
+          margin-top: 12px;
+          color: #2563eb;
+          font-weight: 600;
+        "
+      >
+        Administración
+      </a>
+    </header>
+
+    <main>
+      <section class="resumen">
+        <div class="resumen-item">
+          <h2>Capacidad total</h2>
+          <p id="capacidadTotal">0</p>
+        </div>
+
+        <div class="resumen-item">
+          <h2>Disponibles</h2>
+          <p id="disponibles">0</p>
+        </div>
+
+        <div class="resumen-item">
+          <h2>Ocupados</h2>
+          <p id="ocupados">0</p>
+        </div>
+
+        <div class="resumen-item">
+          <h2>Ocupación</h2>
+          <p id="porcentaje">0%</p>
+        </div>
+      </section>
+
+      <section class="seccion-niveles">
+        <h2>Disponibilidad por nivel</h2>
+        <p id="actualizacion">Consultando disponibilidad...</p>
+        <div id="listaNiveles" class="niveles"></div>
+      </section>
+
+      <section class="seccion-cajones">
+        <div class="filtros-cajones">
+          <button type="button" class="filtro activo" data-filtro="todos">
+            Todos
+          </button>
+
+          <button type="button" class="filtro" data-filtro="disponibles">
+            Disponibles
+          </button>
+
+          <button type="button" class="filtro" data-filtro="ocupados">
+            Ocupados
+          </button>
+        </div>
+
+        <div id="contenedorCajones"></div>
+      </section>
+    </main>
+
+    <script src="/filtroCajones.js"></script>
+    <script src="/script.js"></script>
+  </body>
+</html>

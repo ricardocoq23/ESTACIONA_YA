@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Administración | Estaciona Ya</title>
+    <link rel="stylesheet" href="/style.css" />
+    <style>
+      body {
+        background: #f0f5f4;
+        color: #123c49;
+      }
+
+      .topbar,
+      main {
+        max-width: 1120px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        flex-wrap: wrap;
+      }
+
+      .marca {
+        display: inline-block;
+        color: #123c49;
+        font-size: 20px;
+        font-weight: 700;
+        margin-bottom: 8px;
+        text-decoration: none;
+      }
+
+      .topbar h1 {
+        color: #123c49;
+        font-size: 30px;
+      }
+
+      .navegacion,
+      .acciones {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .tarjeta-admin {
+        background: #fff;
+        border: 1px solid #dce8e5;
+        border-radius: 17px;
+        padding: 26px;
+        margin-bottom: 24px;
+        box-shadow: 0 8px 22px rgba(20, 60, 70, 0.05);
+      }
+
+      .tarjeta-admin h2 {
+        font-size: 22px;
+        margin-bottom: 12px;
+      }
+
+      .datos-cuenta {
+        display: flex;
+        gap: 8px 18px;
+        flex-wrap: wrap;
+        color: #475569;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+      }
+
+      .btn {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 44px;
+        padding: 11px 17px;
+        border: 1px solid #2563eb;
+        border-radius: 9px;
+        background: #2563eb;
+        color: #fff;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+      }
+
+      .btn:hover:not(:disabled) {
+        background: #1d4ed8;
+      }
+
+      .btn.secundario {
+        background: #fff;
+        color: #1d4ed8;
+        border-color: #c5d4e7;
+      }
+
+      .btn.secundario:hover:not(:disabled) {
+        background: #eff6ff;
+      }
+
+      .btn.eliminar {
+        color: #b91c1c;
+        background: #fff;
+        border-color: #fecaca;
+      }
+
+      .btn.eliminar:hover:not(:disabled) {
+        background: #fef2f2;
+      }
+
+      .btn:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+
+      .btn:focus-visible,
+      .marca:focus-visible {
+        outline: 3px solid #2563eb;
+        outline-offset: 3px;
+      }
+
+      fieldset {
+        min-width: 0;
+        border: 0;
+        padding: 0;
+        margin: 0;
+      }
+
+      .campos {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+        margin-bottom: 20px;
+      }
+
+      .campo {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .campo label {
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .campo input,
+      .campo select {
+        width: 100%;
+        min-width: 0;
+        min-height: 45px;
+        padding: 11px 12px;
+        border: 1px solid #aebfc5;
+        border-radius: 9px;
+        background: #fff;
+        color: #123c49;
+        font: inherit;
+        font-size: 16px;
+      }
+
+      .campo input:focus,
+      .campo select:focus {
+        outline: 3px solid rgba(37, 99, 235, 0.2);
+        border-color: #2563eb;
+      }
+
+      fieldset:disabled {
+        opacity: 0.65;
+      }
+
+      .aviso {
+        padding: 13px 16px;
+        border: 1px solid #bfdbfe;
+        border-radius: 9px;
+        background: #eff6ff;
+        color: #1e40af;
+        margin-bottom: 20px;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+      }
+
+      .aviso.error {
+        background: #fef2f2;
+        color: #991b1b;
+        border-color: #fecaca;
+      }
+
+      .aviso:focus {
+        outline: 2px solid currentColor;
+        outline-offset: 2px;
+      }
+
+      #reintentar {
+        margin-bottom: 20px;
+      }
+
+      .titulo-lista {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+      }
+
+      .titulo-lista h2 {
+        margin-bottom: 5px;
+      }
+
+      #conteo {
+        color: #475569;
+        font-size: 14px;
+      }
+
+      .tabla-contenedor {
+        width: 100%;
+        overflow-x: auto;
+      }
+
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        min-width: 660px;
+        text-align: left;
+      }
+
+      th,
+      td {
+        padding: 13px 12px;
+        border-bottom: 1px solid #e2e8f0;
+        vertical-align: middle;
+      }
+
+      th {
+        font-size: 13px;
+        background: #f8fafc;
+      }
+
+      td {
+        font-size: 14px;
+        overflow-wrap: anywhere;
+        max-width: 260px;
+      }
+
+      td:last-child {
+        min-width: 190px;
+      }
+
+      .estado {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 7px;
+        background: #f1f5f9;
+        color: #334155;
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .estado.disponible {
+        background: #dcfce7;
+        color: #166534;
+      }
+
+      .estado.ocupado {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      @media (max-width: 600px) {
+        .topbar h1 {
+          font-size: 27px;
+        }
+
+        .navegacion {
+          width: 100%;
+        }
+
+        .navegacion .btn {
+          flex: 1 1 150px;
+        }
+
+        .tarjeta-admin {
+          padding: 20px;
+        }
+
+        .campos {
+          grid-template-columns: 1fr;
+        }
+
+        .titulo-lista .btn {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <a class="marca" href="/">Estaciona Ya</a>
+        <h1>Administración</h1>
+      </div>
+
+      <nav class="navegacion" aria-label="Navegación de administración">
+        <a class="btn secundario" href="/">Ver estacionamiento</a>
+        <button id="cerrarSesion" class="btn" type="button" disabled>
+          Cerrar sesión
+        </button>
+      </nav>
+    </header>
+
+    <main>
+      <section
+        id="perfil"
+        class="tarjeta-admin"
+        aria-labelledby="saludo"
+        hidden
+      >
+        <h2 id="saludo"></h2>
+        <p class="datos-cuenta">
+          <span id="correoUsuario"></span>
+          <span id="rolUsuario"></span>
+        </p>
+      </section>
+
+      <p
+        id="aviso"
+        class="aviso"
+        role="status"
+        aria-live="polite"
+        tabindex="-1"
+        hidden
+      ></p>
+
+      <button id="reintentar" class="btn secundario" type="button" hidden>
+        Reintentar conexión
+      </button>
+
+      <div id="gestion" hidden>
+        <section class="tarjeta-admin" aria-labelledby="tituloFormulario">
+          <h2 id="tituloFormulario">Agregar cajón</h2>
+
+          <form id="formularioCajon" method="post" action="/api/admin/cajones">
+            <fieldset id="camposFormulario" disabled>
+              <div class="campos">
+                <div class="campo">
+                  <label for="identificador">Identificador</label>
+                  <input
+                    id="identificador"
+                    name="identificador"
+                    type="text"
+                    required
+                  />
+                </div>
+
+                <div class="campo">
+                  <label for="nivel">Nivel</label>
+                  <select id="nivel" name="id_nivel" required>
+                    <option value="" selected disabled>
+                      Selecciona un nivel
+                    </option>
+                  </select>
+                </div>
+
+                <div class="campo">
+                  <label for="estado">Estado</label>
+                  <select id="estado" name="estado" required>
+                    <option value="" disabled>Selecciona un estado</option>
+                    <option value="disponible" selected>Disponible</option>
+                    <option value="ocupado">Ocupado</option>
+                  </select>
+                </div>
+
+                <div class="campo">
+                  <label for="ubicacion">Ubicación (opcional)</label>
+                  <input id="ubicacion" name="ubicacion" type="text" />
+                </div>
+              </div>
+
+              <div class="acciones">
+                <button id="guardarCajon" class="btn" type="submit">
+                  Agregar cajón
+                </button>
+                <button
+                  id="cancelarEdicion"
+                  class="btn secundario"
+                  type="button"
+                  hidden
+                >
+                  Cancelar edición
+                </button>
+              </div>
+            </fieldset>
+          </form>
+        </section>
+
+        <section class="tarjeta-admin" aria-labelledby="tituloLista">
+          <div class="titulo-lista">
+            <div>
+              <h2 id="tituloLista">Cajones registrados</h2>
+              <p id="conteo">Sin cargar</p>
+            </div>
+
+            <button
+              id="actualizarLista"
+              class="btn secundario"
+              type="button"
+              disabled
+            >
+              Actualizar lista
+            </button>
+          </div>
+
+          <div class="tabla-contenedor">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Identificador</th>
+                  <th scope="col">Nivel</th>
+                  <th scope="col">Estado</th>
+                  <th scope="col">Ubicación</th>
+                  <th scope="col">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="filas">
+                <tr>
+                  <td colspan="5">La lista todavía no se ha cargado.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <noscript>
+        <p class="aviso error">
+          Activa JavaScript para administrar los cajones.
+        </p>
+      </noscript>
+    </main>
+
+    <script src="/admin.js"></script>
+  </body>
+</html>

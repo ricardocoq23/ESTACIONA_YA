@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Iniciar sesión | Estaciona Ya</title>
+    <link rel="stylesheet" href="/style.css" />
+
+    <style>
+      .pagina-acceso {
+        display: grid;
+        place-items: center;
+        padding: 24px 16px;
+      }
+
+      .login-contenedor {
+        width: 100%;
+        max-width: 440px;
+        padding: 32px;
+        background: white;
+        border: 1px solid #dce8e5;
+        border-radius: 18px;
+        box-shadow: 0 8px 22px rgba(20, 60, 70, 0.08);
+      }
+
+      .login-contenedor h1 {
+        margin-bottom: 10px;
+        color: #123c49;
+        font-size: 30px;
+      }
+
+      .introduccion {
+        margin-bottom: 26px;
+        color: #587784;
+        line-height: 1.5;
+      }
+
+      .login-contenedor label {
+        display: block;
+        margin-bottom: 8px;
+        color: #123c49;
+        font-weight: 600;
+      }
+
+      .login-contenedor input {
+        width: 100%;
+        margin-bottom: 20px;
+        padding: 12px;
+        border: 1px solid #bdceca;
+        border-radius: 10px;
+        font: inherit;
+      }
+
+      .login-contenedor input:focus {
+        outline: 2px solid #2563eb;
+        outline-offset: 2px;
+      }
+
+      .login-contenedor button {
+        width: 100%;
+        padding: 14px;
+        border: none;
+        border-radius: 10px;
+        background: #2563eb;
+        color: white;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .login-contenedor button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      #mensaje {
+        min-height: 24px;
+        margin-top: 16px;
+        color: #b42318;
+        line-height: 1.5;
+      }
+
+      .volver {
+        display: block;
+        margin-top: 18px;
+        color: #2563eb;
+        text-align: center;
+      }
+    </style>
+  </head>
+
+  <body class="pagina-acceso">
+    <main class="login-contenedor">
+      <h1>Iniciar sesión</h1>
+      <p class="introduccion">Acceso para el personal de Estaciona Ya.</p>
+
+      <form id="formLogin" method="post" action="/api/auth/login">
+        <label for="correo">Correo electrónico</label>
+        <input
+          type="email"
+          id="correo"
+          name="correo"
+          autocomplete="username"
+          maxlength="254"
+          required
+        />
+
+        <label for="contrasena">Contraseña</label>
+        <input
+          type="password"
+          id="contrasena"
+          name="contrasena"
+          autocomplete="current-password"
+          required
+        />
+
+        <button type="submit" id="botonIngresar" disabled>Entrar</button>
+      </form>
+
+      <p id="mensaje" role="alert"></p>
+
+      <a href="/" class="volver">Volver al estacionamiento</a>
+    </main>
+
+    <script>
+      const formulario = document.getElementById("formLogin");
+      const correo = document.getElementById("correo");
+      const contrasena = document.getElementById("contrasena");
+      const boton = document.getElementById("botonIngresar");
+      const mensaje = document.getElementById("mensaje");
+
+      let csrfToken = "";
+
+      async function prepararFormulario() {
+        csrfToken = "";
+        boton.disabled = true;
+        mensaje.textContent = "";
+
+        try {
+          const respuesta = await fetch("/api/auth/sesion", {
+            credentials: "same-origin",
+            cache: "no-store",
+          });
+
+          const datos = await respuesta.json();
+
+          if (!respuesta.ok) {
+            mensaje.textContent =
+              datos.error || "No se pudo cargar el formulario.";
+            return;
+          }
+
+          if (datos.usuario) {
+            window.location.replace("/admin");
+            return;
+          }
+
+          if (
+            typeof datos.csrfToken !== "string" ||
+            !/^[a-f0-9]{64}$/.test(datos.csrfToken)
+          ) {
+            mensaje.textContent =
+              "No se pudo preparar el formulario. Recarga la página.";
+            return;
+          }
+
+          csrfToken = datos.csrfToken;
+          boton.disabled = false;
+        } catch {
+          mensaje.textContent =
+            "No se pudo conectar con el servidor. Recarga la página.";
+        }
+      }
+
+      formulario.addEventListener("submit", async (evento) => {
+        evento.preventDefault();
+
+        if (!csrfToken || boton.disabled) {
+          return;
+        }
+
+        boton.disabled = true;
+        boton.textContent = "Entrando...";
+        mensaje.textContent = "";
+
+        try {
+          const respuesta = await fetch("/api/auth/login", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+              "Content-Type": "application/json",
+              "X-CSRF-Token": csrfToken,
+            },
+            body: JSON.stringify({
+              correo: correo.value.trim(),
+              contrasena: contrasena.value,
+            }),
+          });
+
+          const datos = await respuesta.json();
+          contrasena.value = "";
+
+          if (respuesta.status === 403) {
+            await prepararFormulario();
+
+            if (csrfToken) {
+              mensaje.textContent =
+                "El formulario se actualizó. Escribe nuevamente tu contraseña.";
+              contrasena.focus();
+            }
+
+            return;
+          }
+
+          if (!respuesta.ok || !datos.usuario) {
+            mensaje.textContent =
+              datos.error || "No fue posible iniciar sesión.";
+            contrasena.focus();
+            return;
+          }
+
+          csrfToken = "";
+          window.location.replace("/admin");
+        } catch {
+          contrasena.value = "";
+          mensaje.textContent =
+            "No se pudo conectar con el servidor. Intenta nuevamente.";
+        } finally {
+          boton.textContent = "Entrar";
+          boton.disabled = !csrfToken;
+        }
+      });
+
+      window.addEventListener("pageshow", (evento) => {
+        if (evento.persisted) {
+          prepararFormulario();
+        }
+      });
+
+      prepararFormulario();
+    </script>
+  </body>
+</html>
